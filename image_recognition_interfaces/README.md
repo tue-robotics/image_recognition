@@ -1,3 +1,3 @@
-# image_recognition_msgs
+# image_recognition_interfaces
 
-This package includes the ROS messages specific the image_recognition packages. To test these messages, see the rqt tools in [image_recognition_rqt](https://github.com/tue-robotics/image_recognition/tree/master/image_recognition_rqt)
+This package defines the ROS 2 messages and services shared by the image recognition packages.
