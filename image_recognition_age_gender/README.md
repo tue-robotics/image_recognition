@@ -10,18 +10,20 @@ See https://github.com/tue-robotics/image_recognition for installation instructi
 
 Age and gender estimation
 ```
-rosrun image_recognition_pytorch face_properties_node _weights_file_path:=[path_to_model]
+ros2 run image_recognition_age_gender face_properties_node --ros-args -p weights_file_path:=/path/to/model
 ```
 
 Run the image_recognition_rqt test gui (https://github.com/tue-robotics/image_recognition_rqt)
 
-    rosrun image_recognition_rqt test_gui
+    ros2 run image_recognition_rqt test_gui
 
 Configure the service you want to call with the gear-wheel in the top-right corner of the screen. If everything is set-up, draw a rectangle in the image around a face:
 
 ![Wide ResNet](doc/wide_resnet_test.png)
 
 ## Scripts
+
+Run the example below from the repository root.
 
 ### Download model
 
@@ -40,7 +42,7 @@ optional arguments:
 Get the classification result of an input image:
 
 ```
-rosrun image_recognition_pytorch get_face_properties `rospack find image_recognition_pytorch`/doc/face.png
+ros2 run image_recognition_age_gender get_face_properties image_recognition_age_gender/doc/face.png
 ```
 
 ![Example](doc/face.png)

@@ -10,7 +10,6 @@ on:
 env:
   CCACHE_DIR: ${{ github.workspace }}/.ccache # Directory for ccache (and how we enable ccache in industrial_ci)
   TARGET_WORKSPACE: '. -image_recognition/image_recognition -image_recognition/image_recognition_jetson -image_recognition/image_recognition_skybiometry'
-  UPSTREAM_WORKSPACE: 'github:tue-robotics/catkin_lint_cmake#master'
 
 jobs:
   industrial_ci:
@@ -19,14 +18,14 @@ jobs:
       fail-fast: false
       matrix:
         env:
-          - ROS_DISTRO: noetic
+          - ROS_DISTRO: jazzy
             ROS_REPO: main
-            BEFORE_INSTALL_TARGET_DEPENDENCIES: "pip3 install --upgrade --progress-bar=off pip && hash -r pip3 && pip3 install --upgrade --progress-bar=off 'scipy>=1.5'"
-            AFTER_INSTALL_TARGET_DEPENDENCIES: "pip install --progress-bar=off git+https://github.com/tue-robotics/facenet-pytorch.git --extra-index-url https://download.pytorch.org/whl/cpu"
+            BEFORE_INSTALL_TARGET_DEPENDENCIES: "export PIP_BREAK_SYSTEM_PACKAGES=1"
+            AFTER_INSTALL_TARGET_DEPENDENCIES: "python3 -m pip install --break-system-packages --progress-bar=off git+https://github.com/tue-robotics/facenet-pytorch.git --extra-index-url https://download.pytorch.org/whl/cpu"
             ADDITIONAL_DEBS: python3-pip
     env:
       ${{ matrix.env }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
       # This step will fetch/store the directory used by ccache before/after the ci run

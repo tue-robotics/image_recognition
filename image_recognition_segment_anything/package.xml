@@ -7,10 +7,11 @@
   <version>0.0.5</version>
   <description>The image_recognition_segment_anything package</description>
 
-  <author email="todo@todo.nl">Max van Vroonhoven</author>
   <maintainer email="todo@todo.nl">Max van Vroonhoven</maintainer>
 
   <license>MIT</license>
+
+  <author email="todo@todo.nl">Max van Vroonhoven</author>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
   <buildtool_depend>ament_cmake_python</buildtool_depend>
