@@ -24,6 +24,8 @@ sudo make install
 
 ## Scripts
 
+Run the example below from the repository root.
+
 ### detect_poses
 
 Example for the following picture:
@@ -31,7 +33,7 @@ Example for the following picture:
 ![Example](doc/example.jpg)
 
 ```bash
-rosrun image_recognition_openpose detect_poses image `rospack find image_recognition_openpose`/doc/example.jpg
+ros2 run image_recognition_openpose detect_poses image image_recognition_openpose/doc/example.jpg
 ```
 
 Output:
@@ -86,12 +88,12 @@ optional arguments:
 Run the image_recognition_openpose node in one terminal, e.g.:
 
 ```bash
-rosrun image_recognition_openpose openpose_node
+ros2 run image_recognition_openpose openpose_node
 ```
 
 Next step is starting the image_recognition_Rqt test gui (https://github.com/tue-robotics/image_recognition_rqt)
 
-    rosrun image_recognition_rqt test_gui
+    ros2 run image_recognition_rqt test_gui
 
 Configure the service you want to call with the gear-wheel in the top-right corner of the screen. If everything is set-up, draw a rectangle in the image and ask the service for detections:
 

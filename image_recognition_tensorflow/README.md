@@ -18,7 +18,7 @@ See https://github.com/tue-robotics/image_recognition for installation instructi
 3. Start the ROS node with the net as parameter:
 
     ```
-    rosrun image_recognition_tensorflow object_recognition_node _graph_path:=[path_to_graph.pb] _labels_path:=[path_to_labels.txt]
+    ros2 run image_recognition_tensorflow object_recognition_node --ros-args -p graph_path:=/path/to/graph.pb -p labels_path:=/path/to/labels.txt
     ```
 
 4. Test the classifier with use the test tool in https://github.com/tue-robotics/image_recognition/tree/master/image_recognition_rqt
@@ -26,7 +26,7 @@ See https://github.com/tue-robotics/image_recognition for installation instructi
 ## ROS Node (object_recognition_node)
 
 ```
-rosrun image_recognition_tensorflow object_recognition_node _graph_path:=[path_to_graph.pb] _labels_path:=[path_to_labels.txt]
+ros2 run image_recognition_tensorflow object_recognition_node --ros-args -p graph_path:=/path/to/graph.pb -p labels_path:=/path/to/labels.txt
 ```
 
 ## Scripts
@@ -36,7 +36,7 @@ rosrun image_recognition_tensorflow object_recognition_node _graph_path:=[path_t
 Get the classification result of an input image:
 
 ```
-rosrun image_recognition_tensorflow get_object_recognition [path_to_graph.pb] [path_to_labels.txt] [path_to_image]
+ros2 run image_recognition_tensorflow get_object_recognition [path_to_graph.pb] [path_to_labels.txt] [path_to_image]
 ```
 
 ### Evaluate classifier (evaluate_classifier)
@@ -44,7 +44,7 @@ rosrun image_recognition_tensorflow get_object_recognition [path_to_graph.pb] [p
 Evaluate the classifier based on a structured images folder. The script assumes that the images in this directory are separated in different directories with the label name as directory name.
 
 ```
-rosrun image_recognition_tensorflow evaluate_classifier [path_to_graph.pb] [path_to_labels.txt] [path_to_image_dir]
+ros2 run image_recognition_tensorflow evaluate_classifier [path_to_graph.pb] [path_to_labels.txt] [path_to_image_dir]
 ```
 
 ### Retrain the neural network (retrain)
@@ -52,7 +52,7 @@ rosrun image_recognition_tensorflow evaluate_classifier [path_to_graph.pb] [path
 Train the neural network based on a set of images. The script assumes that the images in this directory are separated in different directories with the label name as directory name.
 
 ```
-rosrun image_recognition_tensorflow retrain [image_folder] [model_folder_inceptionv3] [output_dir]
+ros2 run image_recognition_tensorflow retrain [image_folder] [model_folder_inceptionv3] [output_dir]
 ```
 
 

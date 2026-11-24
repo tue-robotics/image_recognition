@@ -7,11 +7,11 @@
   <version>0.0.1</version>
   <description>Estimates people's pose using yolo v8</description>
 
-  <author email="MatthijsBurgh@outlook.com">Matthijs van der Burgh</author>
-
   <maintainer email="MatthijsBurgh@outlook.com">Matthijs van der Burgh</maintainer>
 
   <license>MIT</license>
+
+  <author email="MatthijsBurgh@outlook.com">Matthijs van der Burgh</author>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
   <buildtool_depend>ament_cmake_python</buildtool_depend>

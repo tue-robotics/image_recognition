@@ -18,9 +18,9 @@ Use the configuration button (gear icon) to select a topic of type `sensor_msgs/
 
 ![Select ROS topic](doc/img/select_topic.png)
 
-If you do not have any available topic, try to use your webcam with use of the usb_cam node (http://wiki.ros.org/usb_cam), you can start this node with:
+If you do not have any available topic, try to use your webcam with use of the usb_cam node (https://docs.ros.org/en/jazzy/p/usb_cam/), you can start this node with:
 
-    rosrun usb_cam usb_cam_node # This step is optional ofcourse
+    ros2 run usb_cam usb_cam_node_exe
     
 Once you have an image stream in your GUI, you can draw a rectangle in the image feed, this ROI will be send to the object recognition srv.
 
@@ -59,13 +59,13 @@ Start the rqt plugin stand alone (if this does not work, try a `rqt --force-redi
 
     ros2 run image_recognition_rqt annotation_gui
     
-Select a rostopic of type `sensor_msgs/Image` with use of the configuration button in the menu-bar (gear wheel icon):
+Select a ROS topic of type `sensor_msgs/msg/Image` with use of the configuration button in the menu-bar (gear wheel icon):
 
 ![Select ROS topic](doc/img/select_topic.png)
 
-If you do not have any available topic, try to use your webcam with use of the usb_cam node (http://wiki.ros.org/usb_cam), you can start this node with:
+If you do not have any available topic, try to use your webcam with use of the usb_cam node (https://docs.ros.org/en/jazzy/p/usb_cam/), you can start this node with:
 
-    rosrun usb_cam usb_cam_node # This step is optional ofcourse
+    ros2 run usb_cam usb_cam_node_exe
 
 You could also use the Folder image publisher plugin to publish images directly from a folder.
     
