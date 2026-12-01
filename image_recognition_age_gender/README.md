@@ -1,6 +1,6 @@
-# Image recognition pytorch
+# Age and gender estimation
 
-Image recognition (age and gender estimation of a face) with use of PyTorch.
+Estimates age and gender from a cropped face image using an ONNX model.
 
 ## Installation
 
@@ -8,10 +8,15 @@ See https://github.com/tue-robotics/image_recognition for installation instructi
 
 ## ROS Node (face_properties_node)
 
-Age and gender estimation
+The node exposes the `get_face_properties` service.
+
 ```
 ros2 run image_recognition_age_gender face_properties_node --ros-args -p weights_file_path:=/path/to/model
 ```
+
+The ROS 2 node also accepts `image_size`, `use_gpu`, `save_images`, and
+`save_images_folder` as node parameters. Use `-p save_images:=false` to turn
+off writing processed face images to disk.
 
 Run the image_recognition_rqt test gui (https://github.com/tue-robotics/image_recognition_rqt)
 
@@ -27,14 +32,10 @@ Run the example below from the repository root.
 
 ### Download model
 
-Download weights from github.
+Download the ONNX weights to the default model folder.
 
 ```
-usage: download_model [-h] [--model_path MODEL_PATH]
-
-optional arguments:
-  -h, --help            show this help message and exit
-  --model_path MODEL_PATH
+ros2 run image_recognition_age_gender download_model
 ```
 
 ### Get face properties (get_face_properties)
