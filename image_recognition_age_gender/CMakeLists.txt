@@ -19,6 +19,8 @@ if(BUILD_TESTING)
 
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(face_properties test/test_face_properties.py)
+  ament_add_pytest_test(face_properties_command test/test_face_properties_command.py)
+  ament_add_pytest_test(face_properties_service test/test_face_properties_service.py)
 endif()
 
 ament_package()
