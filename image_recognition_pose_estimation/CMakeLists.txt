@@ -18,6 +18,7 @@ if(BUILD_TESTING)
 
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(import_test test/test_import.py)
+  ament_add_pytest_test(pose_preview test/test_pose_preview.py)
 endif()
 
 ament_package()
