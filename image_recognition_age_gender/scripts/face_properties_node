@@ -44,7 +44,7 @@ class FacePropertiesNode(Node):
         # Convert to opencv images
         try:
             bgr_images = [self._bridge.imgmsg_to_cv2(image, "bgr8") for image in req.face_image_array]
-        except CvBridgeError as e:
+        except (CvBridgeError, TypeError, ValueError) as e:
             self.get_logger().error(f"Could not convert image to OpenCV: {e}")
             return response
 

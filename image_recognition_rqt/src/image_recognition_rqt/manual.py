@@ -124,8 +124,8 @@ class ManualPlugin(Plugin):
     def recognize_srv_callback(self, req, response):
         try:
             image = self.bridge.imgmsg_to_cv2(req.image, "bgr8")
-        except CvBridgeError as error:
-            self._node.get_logger().error(str(error))
+        except (CvBridgeError, TypeError, ValueError) as error:
+            self._node.get_logger().error(f"Could not display manual recognition image: {error}")
             return response
 
         self._response = response

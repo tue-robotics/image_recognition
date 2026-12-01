@@ -61,7 +61,7 @@ class PoseEstimationNode(Node):
         """
         try:
             bgr_image = self._bridge.imgmsg_to_cv2(image_msg, "bgr8")
-        except CvBridgeError as e:
+        except (CvBridgeError, TypeError, ValueError) as e:
             self.get_logger().error(f"Could not convert to OpenCV image: {e}")
             return []
 
