@@ -6,17 +6,18 @@ import sys
 
 import cv2
 
-from image_recognition_pose_estimation.yolo_pose_wrapper import YoloPoseWrapper
-
-
 def main(args: argparse.Namespace):
     logging.basicConfig(stream=sys.stdout, level=logging.DEBUG)
 
-    wrapper = YoloPoseWrapper(args.pose_model, args.device, args.verbose)
-
     if args.mode == "image":
-        # Read the image
         image = cv2.imread(args.image)
+        if image is None:
+            logging.error("Could not read image: %s", args.image)
+            return 1
+
+        from image_recognition_pose_estimation.yolo_pose_wrapper import YoloPoseWrapper
+
+        wrapper = YoloPoseWrapper(args.pose_model, args.device, args.verbose)
         recognitions, overlayed_image = wrapper.detect_poses(image, args.conf)
 
         logging.info(recognitions)
@@ -24,15 +25,27 @@ def main(args: argparse.Namespace):
 
         cv2.waitKey()
 
-    elif args.mode == "cam":
+    else:
         cap = cv2.VideoCapture(0)
-        while True:
-            ret, img = cap.read()
-            recognitions, overlayed_image = wrapper.detect_poses(img)
-            cv2.imshow("overlayed_image", overlayed_image)
+        try:
+            if not cap.isOpened():
+                logging.error("Could not open camera 0")
+                return 1
 
-            if cv2.waitKey(1) & 0xFF == ord("q"):
-                break
+            from image_recognition_pose_estimation.yolo_pose_wrapper import YoloPoseWrapper
+
+            wrapper = YoloPoseWrapper(args.pose_model, args.device, args.verbose)
+            while True:
+                ok, image = cap.read()
+                if not ok:
+                    logging.error("Could not read a frame from camera 0")
+                    return 1
+                _, overlayed_image = wrapper.detect_poses(image, args.conf)
+                cv2.imshow("overlayed_image", overlayed_image)
+                if cv2.waitKey(1) & 0xFF == ord("q"):
+                    break
+        finally:
+            cap.release()
 
 
 if __name__ == "__main__":
@@ -48,7 +61,7 @@ if __name__ == "__main__":
         help="If True, enables verbose output during the model's operations. Defaults to False.",
     )
 
-    mode_parser = parser.add_subparsers(help="Mode")
+    mode_parser = parser.add_subparsers(help="Mode", required=True)
     image_parser = mode_parser.add_parser("image", help="Use image mode")
     image_parser.set_defaults(mode="image")
     cam_parser = mode_parser.add_parser("cam", help="Use cam mode")
