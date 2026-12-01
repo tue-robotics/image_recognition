@@ -3,6 +3,7 @@
 import argparse
 
 import rclpy
+from rclpy.clock import Clock, ClockType
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
@@ -17,14 +18,31 @@ class ExtractColorClient(Node):
         super().__init__('color_extractor_stream')
         self._client = self.create_client(Recognize, color_service)
         self._pending = None
+        self._request_timer = self.create_timer(
+            20.0, self._on_request_timeout, clock=Clock(clock_type=ClockType.STEADY_TIME), autostart=False
+        )
         self._image_sub = self.create_subscription(Image, image_topic, self._on_image, qos_profile_sensor_data)
 
     def _on_image(self, image):
         if self._pending is None and self._client.service_is_ready():
             self._pending = self._client.call_async(Recognize.Request(image=image))
+            self._request_timer.reset()
             self._pending.add_done_callback(self._on_colors)
 
+    def _on_request_timeout(self):
+        self._request_timer.cancel()
+        future = self._pending
+        if future is None or future.done():
+            return
+        self._pending = None
+        self._client.remove_pending_request(future)
+        future.cancel()
+        self.get_logger().warning(f'Color service request timed out: {self._client.srv_name}')
+
     def _on_colors(self, future):
+        if future is not self._pending:
+            return
+        self._request_timer.cancel()
         self._pending = None
         try:
             self.get_logger().info(str(future.result()))

@@ -20,11 +20,19 @@ Configure the service you want to call with the gear-wheel in the top-right corn
 
 ## Scripts
 
-Run the example below from the repository root.
+### Get colors from an image topic (get_colors_stream)
+
+```bash
+ros2 run image_recognition_color_extractor get_colors_stream --topic /image --service /extract_color
+```
+
+The client logs service responses for incoming images. It sends one request at
+a time. If a request goes unanswered for 20 seconds, the client can send a new
+request when another image arrives and the service is available.
 
 ### Get colors (get_colors)
 
-Get the most dominant colors from an image:
+Run this example from the repository root to get the dominant colors in an image.
 
 ```
 ros2 run image_recognition_color_extractor get_colors image_recognition_color_extractor/doc/example.png
