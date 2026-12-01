@@ -2,7 +2,7 @@
 
 import message_filters
 import rclpy
-from cv_bridge import CvBridge
+from cv_bridge import CvBridge, CvBridgeError
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy
@@ -29,7 +29,12 @@ class OverlayPublisher(Node):
     def callback(self, image_msg, recognitions_msg):
         self.get_logger().info('got image cb')
 
-        cv_image = self._bridge.imgmsg_to_cv2(image_msg, "bgr8")
+        try:
+            cv_image = self._bridge.imgmsg_to_cv2(image_msg, "bgr8")
+        except (CvBridgeError, TypeError, ValueError) as error:
+            self.get_logger().warning(f'Could not convert image for recognition overlay: {error}')
+            return
+
         annotated_image = image_writer.get_annotated_cv_image(cv_image, recognitions_msg.recognitions)
         self._result_image_publisher.publish(
             self._bridge.cv2_to_imgmsg(annotated_image, "bgr8", header=image_msg.header)
