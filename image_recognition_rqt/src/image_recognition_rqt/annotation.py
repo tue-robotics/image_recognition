@@ -1,5 +1,4 @@
 from rclpy.qos import qos_profile_sensor_data
-from rosidl_runtime_py.utilities import get_service
 import os
 
 from qt_gui.plugin import Plugin
@@ -20,7 +19,7 @@ from image_recognition_interfaces.srv import Annotate
 from image_recognition_util import image_writer
 from sensor_msgs.msg import RegionOfInterest
 
-_SUPPORTED_SERVICES = ["image_recognition_interfaces/srv/Annotate"]
+_ANNOTATE_SERVICE_TYPE = "image_recognition_interfaces/srv/Annotate"
 
 
 def _sanitize(label):
@@ -152,15 +151,12 @@ class AnnotationPlugin(Plugin):
 
         :param srv_name: Name of the service
         """
-        if self._srv and srv_name == self._srv.srv_name:
+        if not srv_name or (self._srv and srv_name == self._srv.srv_name):
             return
-        service_types = dict(self._node.get_service_names_and_types()).get(srv_name, [])
-        service_type = next((name for name in service_types if name in _SUPPORTED_SERVICES), None)
-        if service_type is None:
-            return
+        client = self._node.create_client(Annotate, srv_name)
         if self._srv:
             self._node.destroy_client(self._srv)
-        self._srv = self._node.create_client(get_service(service_type), srv_name)
+        self._srv = client
 
     def _call_service(self, request, on_result=None):
         if not self._srv.service_is_ready():
@@ -257,7 +253,7 @@ class AnnotationPlugin(Plugin):
 
         available_rosservices = sorted(
             name for name, types in self._node.get_service_names_and_types()
-            if any(service_type in _SUPPORTED_SERVICES for service_type in types)
+            if _ANNOTATE_SERVICE_TYPE in types
         )
 
         try:
@@ -328,4 +324,4 @@ class AnnotationPlugin(Plugin):
         self._set_labels(labels)
 
         self._create_subscriber(str(instance_settings.value("topic_name", "/usb_cam/image_raw")))
-        self._create_service_client(str(instance_settings.value("service_name", "/image_recognition/my_service")))
+        self._create_service_client(str(instance_settings.value("service_name", "")))

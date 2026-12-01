@@ -56,6 +56,7 @@ class TestPlugin(Plugin):
         # Set subscriber and service to None
         self._sub = None
         self._srv = None
+        self._service_name = ""
         self._image_received.connect(self._image_callback, Qt.QueuedConnection)
         self._service_finished.connect(self._handle_service_result, Qt.QueuedConnection)
 
@@ -118,9 +119,14 @@ class TestPlugin(Plugin):
 
         :param roi_image: The opencv image in the ROI
         """
+        if self._srv is None and self._service_name:
+            self._create_service_client(self._service_name)
         if self._srv is None:
-            warning_dialog("No service specified!",
-                           "Please first specify a service via the options button (top-right gear wheel)")
+            if self._service_name:
+                warning_dialog("Service unavailable", self._service_name)
+            else:
+                warning_dialog("No service specified!",
+                               "Please first specify a service via the options button (top-right gear wheel)")
             return
 
         if self._srv.srv_type == Recognize:
@@ -195,15 +201,19 @@ class TestPlugin(Plugin):
 
         :param srv_name:
         """
-        if self._srv and srv_name == self._srv.srv_name:
+        if not srv_name or (self._srv and srv_name == self._srv.srv_name):
             return
         service_types = dict(self._node.get_service_names_and_types()).get(srv_name, [])
         service_type = next((name for name in service_types if name in _SUPPORTED_SERVICES), None)
         if service_type is None:
+            if self._srv is None:
+                self._service_name = srv_name
             return
+        client = self._node.create_client(get_service(service_type), srv_name)
         if self._srv:
             self._node.destroy_client(self._srv)
-        self._srv = self._node.create_client(get_service(service_type), srv_name)
+        self._srv = client
+        self._service_name = client.srv_name
 
     def _call_service(self, request, on_result=None):
         if not self._srv.service_is_ready():
@@ -240,8 +250,8 @@ class TestPlugin(Plugin):
         """
         if self._sub:
             instance_settings.set_value("topic_name", self._sub.topic_name)
-        if self._srv:
-            instance_settings.set_value("service_name", self._srv.srv_name)
+        if self._service_name:
+            instance_settings.set_value("service_name", self._service_name)
 
     def restore_settings(self, plugin_settings, instance_settings):
         """
@@ -251,4 +261,4 @@ class TestPlugin(Plugin):
         :param instance_settings: Settings of this instance
         """
         self._create_subscriber(str(instance_settings.value("topic_name", "/usb_cam/image_raw")))
-        self._create_service_client(str(instance_settings.value("service_name", "/image_recognition/my_service")))
+        self._create_service_client(str(instance_settings.value("service_name", "")))
