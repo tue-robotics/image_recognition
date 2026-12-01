@@ -23,6 +23,7 @@ jobs:
             BEFORE_INSTALL_TARGET_DEPENDENCIES: "export PIP_BREAK_SYSTEM_PACKAGES=1"
             AFTER_INSTALL_TARGET_DEPENDENCIES: "python3 -m pip install --break-system-packages --progress-bar=off git+https://github.com/tue-robotics/facenet-pytorch.git --extra-index-url https://download.pytorch.org/whl/cpu"
             ADDITIONAL_DEBS: python3-pip
+            AFTER_SETUP_ROSDEP: "echo \"yaml file://${TARGET_REPO_PATH}/.github/ci/rosdep.yaml\" > /etc/ros/rosdep/sources.list.d/10-image-recognition.list && rosdep update --rosdistro \"${ROS_DISTRO}\" > /dev/null"
     env:
       ${{ matrix.env }}
     runs-on: ubuntu-24.04
