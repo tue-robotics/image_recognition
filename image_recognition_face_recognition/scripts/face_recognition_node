@@ -172,7 +172,7 @@ class FaceRecognitionRos(Node):
 
         if publish_images:
             self._result_image_publisher.publish(
-                self._bridge.cv2_to_imgmsg(annotated_original_image, "bgr8"))
+                self._bridge.cv2_to_imgmsg(annotated_original_image, "bgr8", header=image_msg.header))
 
         # Service response
         return recognitions
