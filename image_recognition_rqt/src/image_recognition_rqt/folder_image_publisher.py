@@ -90,8 +90,16 @@ class FolderImagePublisherPlugin(Plugin):
         Publish the first image from the deque
         """
         if self._files:
-            self._info.setText(self._files[0])
-            self._pub.publish(self._bridge.cv2_to_imgmsg(cv2.imread(self._files[0]), encoding="bgr8"))
+            path = self._files[0]
+            image = cv2.imread(path)
+            if image is None:
+                self._info.setText("Could not read " + path)
+                return
+
+            message = self._bridge.cv2_to_imgmsg(image, encoding="bgr8")
+            message.header.stamp = self._node.get_clock().now().to_msg()
+            self._info.setText(path)
+            self._pub.publish(message)
 
     def _rotate_and_publish(self, rotate_arg):
         """

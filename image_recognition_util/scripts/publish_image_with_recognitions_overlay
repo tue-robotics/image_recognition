@@ -31,7 +31,9 @@ class OverlayPublisher(Node):
 
         cv_image = self._bridge.imgmsg_to_cv2(image_msg, "bgr8")
         annotated_image = image_writer.get_annotated_cv_image(cv_image, recognitions_msg.recognitions)
-        self._result_image_publisher.publish(self._bridge.cv2_to_imgmsg(annotated_image, "bgr8"))
+        self._result_image_publisher.publish(
+            self._bridge.cv2_to_imgmsg(annotated_image, "bgr8", header=image_msg.header)
+        )
 
 
 def main():
