@@ -67,7 +67,7 @@ class FaceRecognitionRos(Node):
         """
         try:
             bgr_image = self._bridge.imgmsg_to_cv2(req.image, "bgr8")
-        except CvBridgeError as e:
+        except (CvBridgeError, TypeError, ValueError) as e:
             self.get_logger().error(f"Could not convert to OpenCV: {e}")
             return response
 
@@ -108,8 +108,9 @@ class FaceRecognitionRos(Node):
         """
         try:
             bgr_image = self._bridge.imgmsg_to_cv2(image_msg, "bgr8")
-        except CvBridgeError as e:
-            raise RuntimeError(f"Could not convert to opencv image: {e}")
+        except (CvBridgeError, TypeError, ValueError) as e:
+            self.get_logger().error(f"Could not convert to OpenCV: {e}")
+            return None
 
         # Write raw image
         if save_images:
@@ -189,8 +190,9 @@ class FaceRecognitionRos(Node):
             self.get_logger().error(f"{e}\n" + traceback.format_exc())
             return
 
-        self._recognitions_publisher.publish(Recognitions(
-            header=image_msg.header, recognitions=recognitions))
+        if recognitions is not None:
+            self._recognitions_publisher.publish(Recognitions(
+                header=image_msg.header, recognitions=recognitions))
 
     def _recognize_srv(self, req, response):
         recognitions = self._get_recognitions(
@@ -200,7 +202,8 @@ class FaceRecognitionRos(Node):
         )
 
         # Service response
-        response.recognitions = recognitions
+        if recognitions is not None:
+            response.recognitions = recognitions
         return response
 
     def restore_trained_faces(self, file_name: Path | str) -> None:

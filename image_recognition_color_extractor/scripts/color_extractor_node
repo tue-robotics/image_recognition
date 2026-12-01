@@ -23,8 +23,13 @@ class ColorExtractorNode(Node):
     def _extract_color(self, request, response):
         try:
             image = self._bridge.imgmsg_to_cv2(request.image, 'bgr8')
+        except (CvBridgeError, TypeError, ValueError) as error:
+            self.get_logger().error(f'Could not convert image for color extraction: {error}')
+            return response
+
+        try:
             colors = self._color_extractor.recognize(image)
-        except (CvBridgeError, RuntimeError, ValueError) as error:
+        except (RuntimeError, ValueError) as error:
             self.get_logger().error(f'Color extraction failed: {error}')
             return response
 

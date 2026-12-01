@@ -230,8 +230,8 @@ class AnnotationPlugin(Plugin):
         """
         try:
             cv_image = self.bridge.imgmsg_to_cv2(msg, "bgr8")
-        except CvBridgeError as e:
-            self._node.get_logger().error(str(e))
+        except (CvBridgeError, TypeError, ValueError) as error:
+            self._node.get_logger().error(f"Could not display annotation image: {error}")
             return
 
         self._image_widget.set_image(cv_image)
