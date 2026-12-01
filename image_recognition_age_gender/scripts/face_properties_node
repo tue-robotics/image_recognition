@@ -15,7 +15,7 @@ from image_recognition_util import image_writer
 class FacePropertiesNode(Node):
     def __init__(self):
         """
-        ROS node that wraps the PyTorch age gender estimator
+        ROS node that exposes the ONNX age and gender estimator as a service.
         """
         super().__init__('face_properties')
         default_weights_path = os.path.expanduser('~/data/pytorch_models/best-epoch47-0.9314.onnx')
