@@ -9,6 +9,8 @@ on:
 
 env:
   CCACHE_DIR: ${{ github.workspace }}/.ccache # Directory for ccache (and how we enable ccache in industrial_ci)
+  # industrial_ci mounts the repository at the same path in the container, but doesn't forward PIP_CONSTRAINT
+  DOCKER_RUN_OPTS: '-e PIP_CONSTRAINT=${{ github.workspace }}/.github/ci/pip-constraints.txt'
   TARGET_WORKSPACE: '. -image_recognition/image_recognition -image_recognition/image_recognition_jetson -image_recognition/image_recognition_skybiometry'
 
 jobs:
@@ -23,7 +25,9 @@ jobs:
             # rosdep and pip refuse system-wide pip installs under PEP 668 without this. industrial_ci forwards it
             # into the container; an export in a hook would only last for that hook.
             PIP_BREAK_SYSTEM_PACKAGES: 1
-            AFTER_INSTALL_TARGET_DEPENDENCIES: "python3 -m pip install --break-system-packages --progress-bar=off git+https://github.com/tue-robotics/facenet-pytorch.git --extra-index-url https://download.pytorch.org/whl/cpu"
+            # The fork lists jupyter as a dependency, which only upgrades Debian's python3-lark and fails. Install the
+            # runtime dependencies from its pyproject.toml and the fork itself without dependencies.
+            AFTER_INSTALL_TARGET_DEPENDENCIES: "python3 -m pip install --progress-bar=off --extra-index-url https://download.pytorch.org/whl/cpu 'torch>=2.3.0,<3' 'torchvision>=0.18.0,<0.19.0' 'tqdm>=4,<5' 'pillow>=10.3.0,<11' && python3 -m pip install --progress-bar=off --no-deps git+https://github.com/tue-robotics/facenet-pytorch.git"
             ADDITIONAL_DEBS: git python3-pip  # git for the pip install of facenet-pytorch from git
             AFTER_SETUP_ROSDEP: "echo \"yaml file://${TARGET_REPO_PATH}/.github/ci/rosdep.yaml\" > /etc/ros/rosdep/sources.list.d/10-image-recognition.list && rosdep update --rosdistro \"${ROS_DISTRO}\" > /dev/null"
     env:
