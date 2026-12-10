@@ -20,9 +20,11 @@ jobs:
         env:
           - ROS_DISTRO: jazzy
             ROS_REPO: main
-            BEFORE_INSTALL_TARGET_DEPENDENCIES: "export PIP_BREAK_SYSTEM_PACKAGES=1"
+            # rosdep and pip refuse system-wide pip installs under PEP 668 without this. industrial_ci forwards it
+            # into the container; an export in a hook would only last for that hook.
+            PIP_BREAK_SYSTEM_PACKAGES: 1
             AFTER_INSTALL_TARGET_DEPENDENCIES: "python3 -m pip install --break-system-packages --progress-bar=off git+https://github.com/tue-robotics/facenet-pytorch.git --extra-index-url https://download.pytorch.org/whl/cpu"
-            ADDITIONAL_DEBS: python3-pip
+            ADDITIONAL_DEBS: git python3-pip  # git for the pip install of facenet-pytorch from git
             AFTER_SETUP_ROSDEP: "echo \"yaml file://${TARGET_REPO_PATH}/.github/ci/rosdep.yaml\" > /etc/ros/rosdep/sources.list.d/10-image-recognition.list && rosdep update --rosdistro \"${ROS_DISTRO}\" > /dev/null"
     env:
       ${{ matrix.env }}
