@@ -19,7 +19,8 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 
   find_package(ament_cmake_pytest REQUIRED)
-  ament_add_pytest_test(python_tests test/test_retrain_and_evaluate.py)
+  # Downloads Inception v3 and retrains it: minutes, not the default 60 s
+  ament_add_pytest_test(python_tests test/test_retrain_and_evaluate.py TIMEOUT 600)
 endif()
 
 ament_package()

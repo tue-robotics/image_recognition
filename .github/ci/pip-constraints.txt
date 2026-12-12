@@ -1,5 +1,8 @@
 # pip constraints for Industrial CI, applied to every pip install (rosdep pip keys included).
 # cv_bridge and python3-opencv on Jazzy are built against Debian's numpy 1.26. pip can't uninstall a
-# Debian package and numpy 2 would break those modules, so keep numpy below 2. tensorflow then picks a
-# numpy 1 compatible ml_dtypes.
+# Debian package and numpy 2 would break those modules, so keep numpy below 2. This also keeps ml_dtypes
+# below 0.6, the first release that needs numpy 2.
 numpy<2
+# tensorflow 2.22 says numpy>=1.26, but its compiled modules need the numpy 2 C API: with numpy 1.26 the
+# first Session.run segfaults. 2.20 and 2.21 crash when Debian's cv2 (OpenCV 4.6) is imported after them.
+tensorflow<2.20
