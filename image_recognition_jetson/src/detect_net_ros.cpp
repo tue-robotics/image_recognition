@@ -1,112 +1,140 @@
 #include "detect_net.h"
 
-#include <ros/ros.h>
-#include <image_transport/image_transport.h>
-#include <cv_bridge/cv_bridge.h>
+#include <cv_bridge/cv_bridge.hpp>
+#include <image_recognition_interfaces/msg/recognition.hpp>
+#include <image_recognition_interfaces/msg/recognitions.hpp>
+#include <image_recognition_interfaces/srv/recognize.hpp>
+#include <image_transport/image_transport.hpp>
+#include <image_transport/subscriber.hpp>
+#include <opencv2/core/hal/interface.h>
+#include <opencv2/imgproc.hpp>
+#include <rclcpp/executors.hpp>
+#include <rclcpp/logger.hpp>
+#include <rclcpp/logging.hpp>
+#include <rclcpp/node.hpp>
+#include <rclcpp/publisher.hpp>
+#include <rclcpp/qos.hpp>
+#include <rclcpp/service.hpp>
+#include <rclcpp/subscription_options.hpp>
+#include <rclcpp/utilities.hpp>
+#include <rmw/types.h>
+#include <sensor_msgs/msg/image.hpp>
 
-#include <image_recognition_msgs/Recognize.h>
+#include <exception>
+#include <memory>
+#include <stdexcept>
+#include <string>
+#include <type_traits>
+#include <vector>
 
-//!
-//! \brief g_detect_net Pointer to detect network
-//!
-std::shared_ptr<DetectNet> g_detect_net;
-
-//!
-//! \brief g_recognitions_publisher Recognition result publisher when triggered via topic
-//!
-ros::Publisher g_recognitions_publisher;
-
-//!
-//! \brief processImage Process incoming image via topic or srv call
-//! \param input Input image opencv
-//! \return The recognitions
-//!
-std::vector<image_recognition_msgs::Recognition> processImage(const sensor_msgs::Image& input)
+namespace
 {
-  ros::Time start = ros::Time::now();
+/// image_transport::create_subscription takes (rclcpp::Node*, ..., rmw_qos_profile_t) up to Jazzy and
+/// (NodeInterfaces, ..., rclcpp::QoS) on Rolling. Detect the installed signature instead of the distro.
+constexpr bool IMAGE_TRANSPORT_TAKES_RMW_QOS = std::is_invocable_v<decltype(&image_transport::create_subscription),
+                                                                   rclcpp::Node*,
+                                                                   std::string const&,
+                                                                   image_transport::Subscriber::Callback const&,
+                                                                   std::string const&,
+                                                                   rmw_qos_profile_t,
+                                                                   rclcpp::SubscriptionOptions>;
 
-  cv::Mat cv_im = cv_bridge::toCvCopy(input, "bgr8")->image;
-
-  // convert bit depth
-  cv_im.convertTo(cv_im, CV_32FC3);
-
-  // convert color
-  cv::cvtColor(cv_im, cv_im, CV_BGR2RGBA);
-
-  std::vector<image_recognition_msgs::Recognition> recognitions = g_detect_net->processImage(cv_im);
-
-  ROS_INFO_STREAM("processImage took " << (ros::Time::now() - start).toSec() << " seconds");
-
-  return recognitions;
+template <typename NodeT>
+image_transport::Subscriber subscribeImage(NodeT& node,
+                                           std::string const& topic,
+                                           image_transport::Subscriber::Callback const& callback,
+                                           std::string const& transport)
+{
+    auto const qos = rclcpp::SensorDataQoS().keep_last(10);
+    if constexpr (IMAGE_TRANSPORT_TAKES_RMW_QOS)
+    {
+        return image_transport::create_subscription(&node, topic, callback, transport, qos.get_rmw_qos_profile());
+    }
+    else
+    {
+        return image_transport::create_subscription(node, topic, callback, transport, qos);
+    }
 }
 
-//!
-//! \brief callback Topic callback
-//!
-void callback(const sensor_msgs::ImageConstPtr& input)
-{
-  image_recognition_msgs::Recognitions msg;
-  msg.header = input->header;
-  msg.recognitions = processImage(*input);
-  g_recognitions_publisher.publish(msg);
-}
+using image_recognition_interfaces::msg::Recognition;
+using image_recognition_interfaces::msg::Recognitions;
+using image_recognition_interfaces::srv::Recognize;
+using sensor_msgs::msg::Image;
 
-//!
-//! \brief srvCallback Service call callback
-//!
-bool srvCallback(image_recognition_msgs::Recognize::Request& req, image_recognition_msgs::Recognize::Response& res)
+class DetectNetNode : public rclcpp::Node
 {
-  res.recognitions = processImage(req.image);
-  return true;
-}
+public:
+    DetectNetNode() : Node("detect_net")
+    {
+        auto const prototxt_path = declare_parameter<std::string>("prototxt_path", "");
+        auto const model_path = declare_parameter<std::string>("model_path", "");
+        auto const mean_pixel = declare_parameter<double>("mean_pixel", 0.0);
+        auto const threshold = declare_parameter<double>("threshold", 0.5);
+        if (prototxt_path.empty() || model_path.empty())
+        {
+            throw std::invalid_argument("Set both the prototxt_path and model_path parameters");
+        }
 
+        detector_ = std::make_unique<DetectNet>(
+            prototxt_path, model_path, static_cast<int>(mean_pixel), static_cast<float>(threshold));
+        publisher_ = create_publisher<Recognitions>("recognitions", 1);
+        auto const transport = declare_parameter<std::string>("image_transport", "raw");
+        subscription_ = subscribeImage(
+            *this, "image", [this](Image::ConstSharedPtr const& input) { publishRecognitions(*input); }, transport);
+        service_ = create_service<Recognize>("recognize",
+                                             [this](std::shared_ptr<Recognize::Request> const& request,
+                                                    std::shared_ptr<Recognize::Response> const& response)
+                                             { response->recognitions = processImage(request->image); });
+    }
+
+private:
+    std::vector<Recognition> processImage(Image const& input)
+    {
+        auto const start = now();
+        try
+        {
+            auto image = cv_bridge::toCvCopy(input, "bgr8")->image;
+            image.convertTo(image, CV_32FC3);
+            cv::cvtColor(image, image, cv::COLOR_BGR2RGBA);
+            auto recognitions = detector_->processImage(image);
+            RCLCPP_INFO(get_logger(), "processImage took %.3f seconds", (now() - start).seconds());
+            return recognitions;
+        }
+        catch (std::exception const& error)
+        {
+            RCLCPP_ERROR(get_logger(), "Unable to process image: %s", error.what());
+            return {};
+        }
+    }
+
+    void publishRecognitions(Image const& image)
+    {
+        Recognitions result;
+        result.header = image.header;
+        result.recognitions = processImage(image);
+        publisher_->publish(result);
+    }
+
+    std::unique_ptr<DetectNet> detector_;
+    rclcpp::Publisher<Recognitions>::SharedPtr publisher_;
+    image_transport::Subscriber subscription_;
+    rclcpp::Service<Recognize>::SharedPtr service_;
+};
+} // namespace
 
 int main(int argc, char** argv)
 {
-  ros::init(argc, argv, "detect_net");
-
-  // get node handles
-  ros::NodeHandle local_nh("~");
-  ros::NodeHandle nh;
-
-  // Load required parameters
-  std::string prototxt_path;
-  std::string model_path;
-  if (!local_nh.getParam("prototxt_path", prototxt_path))
-  {
-    ROS_FATAL("Please specify ~prototxt_path");
-    return 1;
-  }
-  if (!local_nh.getParam("model_path", model_path))
-  {
-    ROS_FATAL("Please specify ~model_path");
-    return 1;
-  }
-
-  try
-  {
-    g_detect_net = std::shared_ptr<DetectNet>(new DetectNet(prototxt_path, model_path,
-                                                            local_nh.param("mean_pixel", 0.0),
-                                                            local_nh.param("threshold", 0.5)));
-
-    // setup image transport
-    image_transport::ImageTransport it(nh);
-  
-    // subscriber for passing in images
-    image_transport::Subscriber image_subscriber = it.subscribe("image", 10, &callback);
-    ros::ServiceServer recognition_service = nh.advertiseService("recognize", &srvCallback);
-  
-    g_recognitions_publisher = nh.advertise<image_recognition_msgs::Recognitions>("recognitions", 1);
-
-    ROS_INFO("DetectNetROS initialized, spinning ...");
-
-    ros::spin();
-  }
-  catch (const std::exception& e)
-  {
-    ROS_FATAL_STREAM("Error: " << e.what());
-    return 1;
-  }
-
-  return 0;
+    rclcpp::init(argc, argv);
+    int result = 0;
+    try
+    {
+        rclcpp::spin(std::make_shared<DetectNetNode>());
+    }
+    catch (std::exception const& error)
+    {
+        RCLCPP_FATAL(rclcpp::get_logger("detect_net"), "%s", error.what());
+        result = 1;
+    }
+    rclcpp::shutdown();
+    return result;
 }

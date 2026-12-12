@@ -1,5 +1,4 @@
-# Rosdep keys missing from the frozen noetic rosdistro snapshot that Industrial CI uses.
-# Remove once they are not needed anymore.
+# Local rosdep rules for Industrial CI until the keys are available upstream.
 build-essential:  # ros/rosdistro#55564, needed by python3-dlib-pip
   ubuntu: [build-essential]
 python3-tensorflow-pip:  # ros/rosdistro#55565

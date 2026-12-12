@@ -2,6 +2,9 @@ name: CI
 
 on: [push, pull_request, workflow_dispatch]
 
+permissions:
+  contents: read
+
 jobs:
   matrix:
     name: Determine modified packages
@@ -22,15 +25,17 @@ jobs:
           commit-range: ${{ steps.commit-range.outputs.commit-range }}
           ignored-packages: image_recognition image_recognition_jetson image_recognition_skybiometry
   tue-ci:
-    name: TUe CI - ${{ matrix.package }}
+    name: TUe CI - ${{ matrix.package }} (${{ matrix.ros_distro }})
     runs-on: ubuntu-latest
     needs: matrix
     strategy:
       fail-fast: false
       matrix:
         package: ${{ fromJson(needs.matrix.outputs.packages) }}
+        ros_distro: [jazzy, rolling-u24]
     steps:
       - name: TUe CI
         uses: tue-robotics/tue-env/ci/main@master
         with:
+          image: ghcr.io/tue-robotics/tue-env-ros-${{ matrix.ros_distro }}
           package: ${{ matrix.package }}

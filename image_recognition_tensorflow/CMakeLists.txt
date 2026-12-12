@@ -1,24 +1,26 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.8)
 project(image_recognition_tensorflow)
 
-find_package(catkin REQUIRED)
+find_package(ament_cmake REQUIRED)
+find_package(ament_cmake_python REQUIRED)
 
-catkin_python_setup()
-
-catkin_package()
+ament_python_install_package(${PROJECT_NAME} PACKAGE_DIR src/${PROJECT_NAME})
 
 install(PROGRAMS
   scripts/evaluate_classifier
   scripts/get_object_recognition
   scripts/object_recognition_node
   scripts/retrain
-  DESTINATION ${CATKIN_PACKAGE_BIN_DESTINATION}
+  DESTINATION lib/${PROJECT_NAME}
 )
 
-if(CATKIN_ENABLE_TESTING)
-  find_package(catkin_lint_cmake REQUIRED)
-  # TODO: drop the ignore once python3-tensorflow-pip is in rosdistro (ros/rosdistro#55565)
-  catkin_add_catkin_lint_test("--ignore unknown_package")
+if(BUILD_TESTING)
+  find_package(ament_lint_auto REQUIRED)
+  ament_lint_auto_find_test_dependencies()
 
-  catkin_add_nosetests(test)
+  find_package(ament_cmake_pytest REQUIRED)
+  # Downloads Inception v3 and retrains it: minutes, not the default 60 s
+  ament_add_pytest_test(python_tests test/test_retrain_and_evaluate.py TIMEOUT 600)
 endif()
+
+ament_package()

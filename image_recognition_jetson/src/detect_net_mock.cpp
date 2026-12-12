@@ -1,14 +1,22 @@
 #include "detect_net.h"
 
-DetectNet::DetectNet(std::string prototxt_path, std::string model_path, int mean_pixel, float threshold)
+#include <image_recognition_interfaces/msg/recognition.hpp>
+#include <opencv2/core/mat.hpp>
+
+#include <string>
+#include <vector>
+
+DetectNet::DetectNet(const std::string& /*prototxt_path*/,
+                     const std::string& /*model_path*/,
+                     int /*mean_pixel*/,
+                     float /*threshold*/)
 {
 }
 
-DetectNet::~DetectNet()
-{
-}
+DetectNet::~DetectNet() = default;
 
-std::vector<image_recognition_msgs::Recognition> DetectNet::processImage(const cv::Mat &cv_im)
+// NOLINTNEXTLINE(readability-convert-member-functions-to-static): the real detector keeps state
+std::vector<image_recognition_interfaces::msg::Recognition> DetectNet::processImage(const cv::Mat& /*cv_im*/)
 {
-  return std::vector<image_recognition_msgs::Recognition>();
+    return {};
 }

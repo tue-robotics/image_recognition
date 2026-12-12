@@ -37,7 +37,7 @@ This labeled data set can be created with use of the label RQT plugin in the [im
 
 Start the train GUI
 
-    rosrun image_recognition_tensorflow_rqt train_gui
+    ros2 run image_recognition_tensorflow_rqt train_gui
 
 ![GUI Overview](doc/img/overview.png)
 

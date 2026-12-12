@@ -1,4 +1,3 @@
-import rospy
 from functools import partial
 import os
 import fnmatch
@@ -39,6 +38,7 @@ class FolderImagePublisherPlugin(Plugin):
         :param context: QT context, aka parent
         """
         super(FolderImagePublisherPlugin, self).__init__(context)
+        self._node = context.node
 
         # Widget setup
         self.setObjectName('FolderImagePublisherPlugin')
@@ -64,7 +64,7 @@ class FolderImagePublisherPlugin(Plugin):
         layout.addWidget(self._right_button)
 
         # Set subscriber and service to None
-        self._pub = rospy.Publisher("folder_image", Image, queue_size=1)
+        self._pub = self._node.create_publisher(Image, "folder_image", 1)
 
         self._bridge = CvBridge()
 
@@ -90,8 +90,16 @@ class FolderImagePublisherPlugin(Plugin):
         Publish the first image from the deque
         """
         if self._files:
-            self._info.setText(self._files[0])
-            self._pub.publish(self._bridge.cv2_to_imgmsg(cv2.imread(self._files[0]), encoding="bgr8"))
+            path = self._files[0]
+            image = cv2.imread(path)
+            if image is None:
+                self._info.setText("Could not read " + path)
+                return
+
+            message = self._bridge.cv2_to_imgmsg(image, encoding="bgr8")
+            message.header.stamp = self._node.get_clock().now().to_msg()
+            self._info.setText(path)
+            self._pub.publish(message)
 
     def _rotate_and_publish(self, rotate_arg):
         """
@@ -101,3 +109,6 @@ class FolderImagePublisherPlugin(Plugin):
         """
         self._files.rotate(rotate_arg)
         self._publish_image()
+
+    def shutdown_plugin(self):
+        self._node.destroy_publisher(self._pub)
