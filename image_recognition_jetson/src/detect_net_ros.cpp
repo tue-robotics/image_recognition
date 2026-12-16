@@ -1,4 +1,4 @@
-#include "detect_net.h"
+#include "detect_net.hpp"
 
 #include <cv_bridge/cv_bridge.hpp>
 #include <image_recognition_interfaces/msg/recognition.hpp>

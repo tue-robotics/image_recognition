@@ -1,4 +1,4 @@
-#include "detect_net.h"
+#include "detect_net.hpp"
 
 #include <image_recognition_interfaces/msg/recognition.hpp>
 #include <opencv2/core/mat.hpp>

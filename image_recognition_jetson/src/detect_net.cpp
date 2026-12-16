@@ -1,4 +1,4 @@
-#include "detect_net.h"
+#include "detect_net.hpp"
 
 #include <unistd.h>
 
