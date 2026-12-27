@@ -5,9 +5,7 @@ import collections
 
 from qt_gui.plugin import Plugin
 
-from python_qt_binding.QtWidgets import * 
-from python_qt_binding.QtGui import * 
-from python_qt_binding.QtCore import * 
+from python_qt_binding.QtWidgets import QFileDialog, QHBoxLayout, QLineEdit, QPushButton, QWidget
 
 from sensor_msgs.msg import Image
 from cv_bridge import CvBridge
