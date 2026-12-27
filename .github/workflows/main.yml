@@ -25,6 +25,7 @@ jobs:
     name: TUe CI - ${{ matrix.package }}
     runs-on: ubuntu-latest
     needs: matrix
+    if: needs.matrix.outputs.packages != '[]'
     strategy:
       fail-fast: false
       matrix:
