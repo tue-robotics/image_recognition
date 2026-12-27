@@ -1,8 +1,15 @@
 from qt_gui.plugin import Plugin
 
-from python_qt_binding.QtWidgets import * 
-from python_qt_binding.QtGui import * 
-from python_qt_binding.QtCore import *
+from python_qt_binding.QtWidgets import (
+    QFileDialog,
+    QGridLayout,
+    QInputDialog,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QPushButton,
+    QWidget,
+)
 
 from image_recognition_tensorflow import retrain
 import subprocess

@@ -5,9 +5,8 @@ from .dialogs import option_dialog, warning_dialog, info_dialog
 from image_recognition_interfaces.msg import CategoryProbability, FaceProperties
 from image_recognition_interfaces.srv import GetFaceProperties, Recognize
 from .image_widget import ImageWidget
-from python_qt_binding.QtCore import *
-from python_qt_binding.QtGui import *
-from python_qt_binding.QtWidgets import *
+from python_qt_binding.QtCore import Qt, Signal
+from python_qt_binding.QtWidgets import QGridLayout, QInputDialog, QLineEdit, QVBoxLayout, QWidget
 from qt_gui.plugin import Plugin
 from sensor_msgs.msg import Image
 

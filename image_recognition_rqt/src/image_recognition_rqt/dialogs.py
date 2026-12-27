@@ -1,6 +1,5 @@
-from python_qt_binding.QtWidgets import * 
-from python_qt_binding.QtGui import * 
-from python_qt_binding.QtCore import * 
+from python_qt_binding.QtWidgets import QComboBox, QDialog, QGridLayout, QLabel, QMessageBox, QPushButton
+from python_qt_binding.QtCore import Qt
 
 
 def warning_dialog(title, text):

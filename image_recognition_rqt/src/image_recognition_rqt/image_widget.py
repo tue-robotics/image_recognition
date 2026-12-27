@@ -1,6 +1,6 @@
-from python_qt_binding.QtWidgets import * 
-from python_qt_binding.QtGui import * 
-from python_qt_binding.QtCore import * 
+from python_qt_binding.QtWidgets import QWidget
+from python_qt_binding.QtGui import QFont, QImage, QPainter, QPen
+from python_qt_binding.QtCore import QPoint, QRect, Qt
 import cv2
 
 
