@@ -39,14 +39,14 @@ class AgeGenderEstimator(object):
         if self._model is None:
             providers = ['CPUExecutionProvider']
             if self._use_gpu:
-                providers.append(
-                    ('CUDAExecutionProvider', {
+                providers.insert(
+                    0, ('CUDAExecutionProvider', {
                         'device_id': 0,
                         'arena_extend_strategy': 'kNextPowerOfTwo',
                         'gpu_mem_limit': 2 * 1024 * 1024 * 1024,
                         'cudnn_conv_algo_search': 'EXHAUSTIVE',
                         'do_copy_in_default_stream': True,
-                    })),
+                    }))
 
             self._model = onnxruntime.InferenceSession(self._weights_file_path, providers=providers)
 

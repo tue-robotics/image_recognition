@@ -1,26 +1,24 @@
 {
-  "name": "noetic desktop",
-  "image": "ghcr.io/tue-robotics/tue-env-ros-noetic:latest",
+  "name": "ROS 2 Jazzy Desktop",
+  "image": "osrf/ros:jazzy-desktop",
   "runArgs": [
     "--network=host",
     "--gpus", "all"
   ],
-  "workspaceMount": "source=${localWorkspaceFolder},target=/home/docker/ros/noetic/repos/github.com/tue-robotics/${localWorkspaceFolderBasename},type=bind",
-  "workspaceFolder": "/home/docker/ros/noetic/repos/github.com/tue-robotics/${localWorkspaceFolderBasename}",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/${localWorkspaceFolderBasename},type=bind",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
   "containerEnv": {
-        "DISPLAY": "unix:0"
-    },
+    "DISPLAY": "unix:0"
+  },
   "mounts": [
     "source=/tmp/.X11-unix,target=/tmp/.X11-unix,type=bind,consistency=cached",
-    "source=${localEnv:HOME}/.bash_history,target=/home/docker/.bash_history,type=bind"
+    "source=${localEnv:HOME}/.bash_history,target=/root/.bash_history,type=bind"
   ],
-  "customizations" : {
-    "jetbrains" : {
-      "backend" : "IntelliJ"
+  "customizations": {
+    "jetbrains": {
+      "backend": "IntelliJ"
     }
   },
 
-  "postCreateCommand": "tue-env config ros-noetic git-use-ssh; tue-get install git-ps1",
-
-  "postAttachCommand": "tue-get install ros-image_recognition_face_recognition",
+  "postCreateCommand": "grep -qxF 'source /opt/ros/jazzy/setup.bash' ~/.bashrc || echo 'source /opt/ros/jazzy/setup.bash' >> ~/.bashrc"
 }
